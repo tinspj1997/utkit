@@ -155,3 +155,106 @@ print(f"Converting {len(vision_images)} vision-relevant pages")
 for path in vision_images:
     print(path)
 ```
+---
+
+## `fetch_pdf_images`
+
+Extract all embedded images from a PDF file into a temporary directory for post-processing.
+
+```python
+def fetch_pdf_images(pdf_path: str, temp_dir: str) -> list[str]
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `pdf_path` | `str` | Path to the PDF file to extract images from. |
+| `temp_dir` | `str` | Directory where extracted images will be saved. |
+
+**Returns:** `list[str]` — List of file paths for the extracted images (PNG format).
+
+**Raises:**
+- `FileNotFoundError` — If the PDF file does not exist.
+- `ValueError` — If the file is not a valid PDF document.
+- `PermissionError` — If the temp directory is not writable.
+- `OSError` — For other I/O related failures.
+
+### Basic usage
+
+```python
+import tempfile
+import os
+from utkit.utils.pdf import fetch_pdf_images
+
+pdf_path = "document.pdf"
+temp_dir = tempfile.mkdtemp(prefix="pdf_images_")
+
+try:
+    saved_files = fetch_pdf_images(pdf_path, temp_dir)
+    print(f"Extracted {len(saved_files)} images")
+
+    for filepath in saved_files:
+        print(f"Image: {filepath}")
+finally:
+    if os.path.exists(temp_dir):
+        import shutil
+        shutil.rmtree(temp_dir)
+```
+
+### With post-processing operations
+
+```python
+import tempfile
+from utkit.utils.pdf import fetch_pdf_images
+
+pdf_path = "scan.pdf"
+temp_dir = None
+
+try:
+    temp_dir = tempfile.mkdtemp(prefix="pdf_images_")
+    saved_files = fetch_pdf_images(pdf_path, temp_dir)
+
+    # --- Post-processing operations (images are accessible here) ---
+    for filepath in saved_files:
+        print(f"Post-processing: {filepath}")
+        # Your operations here (upload, resize, OCR, etc.)
+
+    print(f"All operations completed. Images were in: {temp_dir}")
+finally:
+    if temp_dir and os.path.exists(temp_dir):
+        import shutil
+        shutil.rmtree(temp_dir)
+```
+
+### Working with CMYK images
+
+The function automatically converts CMYK and other non-RGB colorspaces to RGB before saving, ensuring compatibility with most image viewers and processing tools.
+
+```python
+import tempfile
+from utkit.utils.pdf import fetch_pdf_images
+
+# CMYK images in PDFs are automatically converted to RGB
+temp_dir = tempfile.mkdtemp(prefix="pdf_images_")
+saved_files = fetch_pdf_images("print_document.pdf", temp_dir)
+
+# All saved images are in RGB PNG format
+for filepath in saved_files:
+    print(f"RGB image saved: {filepath}")
+```
+
+### Error handling
+
+```python
+import tempfile
+from utkit.utils.pdf import fetch_pdf_images
+
+try:
+    temp_dir = tempfile.mkdtemp(prefix="pdf_images_")
+    saved_files = fetch_pdf_images("missing.pdf", temp_dir)
+except FileNotFoundError as e:
+    print(f"File not found: {e}")
+except ValueError as e:
+    print(f"Invalid PDF: {e}")
+except PermissionError as e:
+    print(f"Permission error: {e}")
+```

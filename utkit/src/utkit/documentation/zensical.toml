@@ -74,6 +74,7 @@ nav = [
     { "Performance" = "utils/performance.md" },
     { "File" = "utils/file.md" },
     { "PDF" = "utils/pdf.md" },
+    { "DOCX" = "utils/docx.md" },
   ]},
   { "Validators" = [
     { "Data" = "validators/data.md" },
