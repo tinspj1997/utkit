@@ -75,6 +75,56 @@ create_bar_chart(
 
 ---
 
+## Pie chart
+
+Create a pie chart with `create_pie_chart`.
+
+```python
+from utkit.visualize.charts import create_pie_chart
+
+create_pie_chart(
+    labels=["Python", "Java", "C++", "JavaScript"],
+    values=[45, 25, 15, 15],
+    output_path="charts/pie_chart.png",
+    title="Programming Language Usage",
+    explode=[0, 0, 0, 0],
+    colors=["#4C72B0", "#55A868", "#C44E52", "#8172B3"],
+)
+```
+
+### Parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `labels` | `list` | — | Labels for each slice. |
+| `values` | `list` | — | Values for each slice. |
+| `output_path` | `str \| Path` | — | PNG output path. |
+| `title` | `str` | `"Pie Chart"` | Chart title. |
+| `figsize` | `tuple[int, int]` | `(8, 8)` | Figure size in inches. |
+| `dpi` | `int` | `300` | Image resolution. |
+| `colors` | `list[str] \| None` | `None` | Slice colors. |
+| `explode` | `list[float] \| None` | `None` | Offset each slice from the center. |
+| `autopct` | `str` | `"%1.1f%%"` | Percentage label format. |
+| `startangle` | `int` | `90` | Starting angle of the pie. |
+| `shadow` | `bool` | `False` | Whether to draw a shadow. |
+| `counterclock` | `bool` | `True` | Draw slices counterclockwise. |
+| `wedgeprops` | `dict \| None` | `None` | Properties for wedge styling. |
+| `textprops` | `dict \| None` | `None` | Properties for text styling. |
+| `show` | `bool` | `False` | Display the chart interactively. |
+
+### Returns
+
+`Path` — The resolved path to the saved PNG file.
+
+### Raises
+
+- `ValueError` — If `labels` and `values` have different lengths or are empty.
+- `ValueError` — If any value is negative.
+- `ValueError` — If the sum of values is zero.
+- `ValueError` — If `explode` length doesn't match values length.
+
+---
+
 ## Line chart
 
 Create a line chart with `create_line_chart`.
