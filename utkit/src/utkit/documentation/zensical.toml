@@ -73,6 +73,7 @@ nav = [
   { "Utils" = [
     { "Performance" = "utils/performance.md" },
     { "File" = "utils/file.md" },
+    { "Image" = "utils/image.md" },
     { "PDF" = "utils/pdf.md" },
     { "DOCX" = "utils/docx.md" },
   ]},
