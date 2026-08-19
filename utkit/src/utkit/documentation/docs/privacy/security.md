@@ -297,3 +297,83 @@ print(payload["sub"])   # "user_123"
 print(payload["role"])  # "admin"
 ```
 
+---
+
+## API Key
+
+No extra dependencies required — uses only Python standard library modules (`hashlib`, `hmac`, `secrets`).
+
+### `generate_api_key`
+
+Generates a new API key with a configurable prefix and returns both the plain key (to show to the user once) and its SHA-256 hash (to store in a database or Redis).
+
+```python
+def generate_api_key(api_key_prefix: str = "sk_live_") -> tuple[str, str]
+```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `api_key_prefix` | `str` | `"sk_live_"` | Prefix for the API key |
+
+**Returns:** `tuple[str, str]` — `(api_key, key_hash)` where:
+- `api_key` — the plain-text API key with the specified prefix (show to user once)
+- `key_hash` — the SHA-256 hex digest to store securely
+
+```python
+from utkit.privacy.security import generate_api_key
+
+api_key, key_hash = generate_api_key()
+print(api_key)   # sk_live_xYz... (48-char URL-safe base64 random part)
+print(key_hash)  # e.g. a3f2b8c1d4e5... (64-char hex SHA-256 hash)
+
+# Custom prefix
+custom_key, _ = generate_api_key(api_key_prefix="pk_test_")
+print(custom_key)  # pk_test_xYz...
+```
+
+---
+
+### `hash_api_key`
+
+Generates a SHA-256 hash for an existing API key.
+
+```python
+def hash_api_key(api_key: str) -> str
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `api_key` | `str` | The plain-text API key to hash |
+
+**Returns:** `str` — the SHA-256 hex digest of the API key.
+
+```python
+key_hash = hash_api_key("sk_live_xYz...")
+```
+
+---
+
+### `verify_api_key`
+
+Verifies an incoming API key against its stored hash using constant-time comparison to prevent timing attacks.
+
+```python
+def verify_api_key(api_key: str, stored_hash: str) -> bool
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `api_key` | `str` | The plain-text API key provided by the caller |
+| `stored_hash` | `str` | The SHA-256 hash previously stored in DB/Redis |
+
+**Returns:** `bool` — `True` if the key matches, `False` otherwise.
+
+```python
+from utkit.privacy.security import generate_api_key, verify_api_key
+
+api_key, key_hash = generate_api_key()
+
+is_valid = verify_api_key(api_key, key_hash)
+print(is_valid)  # True
+```
+

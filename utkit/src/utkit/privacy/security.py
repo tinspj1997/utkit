@@ -5,6 +5,8 @@ from cryptography.hazmat.primitives.asymmetric import rsa, padding
 
 from typing import NewType
 from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
 import secrets
 
 import jwt as pyjwt
@@ -165,3 +167,40 @@ def decode_token(
         raise ValueError("Token has expired.")
     except pyjwt.InvalidTokenError as e:
         raise ValueError(f"Invalid token: {e}") from e
+
+
+# ------------------------
+# API Key
+# ------------------------
+
+
+def generate_api_key(api_key_prefix: str = "sk_live_") -> tuple[str, str]:
+    """
+    Generate a new API key.
+
+    Args:
+        api_key_prefix: Prefix for the API key (default: "sk_live_").
+
+    Returns:
+        api_key: Plain API key to show to the user once.
+        key_hash: Hash to store in DB/Redis.
+    """
+    random_part = secrets.token_urlsafe(48)
+    api_key = f"{api_key_prefix}{random_part}"
+    key_hash = hashlib.sha256(api_key.encode("utf-8")).hexdigest()
+    return api_key, key_hash
+
+
+def hash_api_key(api_key: str) -> str:
+    """
+    Generate SHA-256 hash for an API key.
+    """
+    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()
+
+
+def verify_api_key(api_key: str, stored_hash: str) -> bool:
+    """
+    Verify an API key against its stored hash.
+    """
+    incoming_hash = hash_api_key(api_key)
+    return hmac.compare_digest(incoming_hash, stored_hash)
