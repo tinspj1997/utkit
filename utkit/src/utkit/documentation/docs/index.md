@@ -10,7 +10,7 @@ icon: lucide/rocket
 
 **utkit** is a collection of core libraries for Python development, providing ready-to-use utilities for common tasks such as authentication, email, encryption, caching, rate limiting, and more.
 
-- **Version:** `0.17.0`
+- **Version:** `0.24.0`
 - **Author:** TINS PJ
 - **Requires:** Python `>=3.12`
 - **License:** MIT
@@ -137,8 +137,11 @@ utkit docs
 |---|---|---|
 | [`api.rate_limit`](api/rate-limit.md) | `api` | Rate limiting for FastAPI via SlowAPI |
 | [`api.schema`](api/schema.md) | `api` | Reusable Pydantic query models (pagination) |
-| [`utils.performance`](utils/performance.md) | `standard` | Execution time decorator and memory usage || [`utils.file`](utils/file.md) | `standard` | File checksum and content-based type detection || [`template.render`](template/render.md) | `standard` | HTML rendering from Jinja2 files and strings |
+| [`utils.performance`](utils/performance.md) | `standard` | Execution time decorator and memory usage |
+| [`utils.file`](utils/file.md) | `standard` | File checksum and content-based type detection |
+| [`template.render`](template/render.md) | `standard` | HTML rendering from Jinja2 files and strings |
 | [`store.redis`](store/redis.md) | `store` | Singleton Redis client with JSON serialisation |
+| [`utils.pdf`](utils/pdf.md) | `all` | Analyze PDF pages, render pages as images, extract embedded images |
 
 ---
 
@@ -206,6 +209,26 @@ uv version --bump minor
 uv build
 
 # 3. Publish to PyPI
+uv publish --username __token__ --password <your-pypi-token>
+```
+
+---
+
+### Publish to PyPI
+
+`uv publish` uploads everything in `dist/`. Authenticate with a PyPI API token
+(create one at [pypi.org/manage/account/token](https://pypi.org/manage/account/token/)).
+The username is always the literal string `__token__`, and the password is the token itself (it starts with `pypi-`):
+
+```bash
+uv publish --username __token__ --password <your-pypi-token>
+```
+
+To keep the token out of your shell history, set it as an environment variable instead:
+
+```bash
+export UV_PUBLISH_TOKEN=<your-pypi-token>
 uv publish
 ```
 
+> Never commit a real token to the documentation or anywhere else in the repository.

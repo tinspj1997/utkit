@@ -56,5 +56,24 @@ uv version --bump minor
 uv build
 
 # 3. Publish to PyPI
+uv publish --username __token__ --password <your-pypi-token>
+```
+
+## Publish to PyPI
+
+`uv publish` uploads everything in `dist/`. Authenticate with a PyPI API token
+(create one at https://pypi.org/manage/account/token/). The username is always
+the literal string `__token__`, and the password is the token itself (it starts with `pypi-`):
+
+```bash
+uv publish --username __token__ --password <your-pypi-token>
+```
+
+To keep the token out of your shell history, set it as an environment variable instead:
+
+```bash
+export UV_PUBLISH_TOKEN=<your-pypi-token>
 uv publish
 ```
+
+> Never commit a real token to this file or anywhere else in the repository.
